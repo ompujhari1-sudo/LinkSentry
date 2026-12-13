@@ -4,614 +4,1040 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="google-site-verification" content="vMBawatzVn-G7whzf6sIzoz4Ow7Sv4aD-jpuxffBzGg" />
-<title>LinkSentry — URL Security Scanner</title>
+<meta name="theme-color" content="#080e18">
+
+<title>LinkSentry 4.0 | Security Intelligence</title>
 
 <style>
 :root {
-    --bg: #080e18;
-    --panel: #101b2b;
-    --border: #223248;
-    --text: #eaf2ff;
-    --muted: #91a2b9;
-    --green: #43e0b0;
-    --red: #ff647c;
-    --yellow: #ffc66d;
+    --bg:#070d17;
+    --sidebar:#0b1422;
+    --panel:#101d2e;
+    --card:#132238;
+    --border:#253950;
+    --text:#edf5ff;
+    --muted:#91a4bd;
+    --green:#43e0b0;
+    --red:#ff647c;
+    --yellow:#ffc66d;
+    --blue:#65aaff;
 }
 
-* { box-sizing: border-box; }
+* {
+    box-sizing:border-box;
+    scroll-behavior:smooth;
+}
 
 body {
-    margin: 0;
+    margin:0;
     background:
-        radial-gradient(circle at 50% 0%, #17334a 0, transparent 38%),
+        radial-gradient(ellipse at 75% 0%,#18354b 0%,transparent 38%),
         var(--bg);
-    color: var(--text);
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    min-height: 100vh;
+    color:var(--text);
+    font-family:Inter,Arial,sans-serif;
+    min-height:100vh;
 }
 
-header {
-    max-width: 1100px;
-    margin: auto;
-    padding: 25px 22px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    border-bottom: 1px solid var(--border);
+button,input { font:inherit; }
+
+button {
+    cursor:pointer;
+    border:0;
+    transition:all .25s ease;
+}
+
+button:hover {
+    transform:translateY(-2px);
+    filter:brightness(1.12);
+}
+
+.layout { display:flex; min-height:100vh; }
+
+/* SIDEBAR */
+
+.sidebar {
+    width:245px;
+    background:rgba(9,19,33,.97);
+    border-right:1px solid var(--border);
+    padding:25px 17px;
+    position:fixed;
+    inset:0 auto 0 0;
+    z-index:10;
+    display:flex;
+    flex-direction:column;
+    backdrop-filter:blur(20px);
 }
 
 .logo {
-    font-size: 23px;
-    font-weight: 800;
-    letter-spacing: -1px;
+    font-size:25px;
+    font-weight:850;
+    letter-spacing:-1px;
+    padding:8px 12px;
 }
 
-.logo span { color: var(--green); }
+.logo span { color:var(--green); }
+
+.version {
+    font-size:10px;
+    color:var(--green);
+    margin-left:5px;
+}
+
+.sidebar-label {
+    color:#62758c;
+    font-size:10px;
+    letter-spacing:2px;
+    padding:32px 12px 12px;
+    font-weight:bold;
+}
+
+.nav-item {
+    display:flex;
+    align-items:center;
+    gap:13px;
+    padding:14px;
+    margin:3px 0;
+    border-radius:11px;
+    color:var(--muted);
+    font-size:13px;
+    text-decoration:none;
+    cursor:pointer;
+    transition:.25s;
+    border:1px solid transparent;
+}
+
+.nav-item:hover,
+.nav-item.active {
+    background:linear-gradient(100deg,#153b3b,#142a39);
+    color:var(--green);
+    border-color:#244d4c;
+    box-shadow:0 5px 20px rgba(67,224,176,.06);
+}
+
+.nav-icon {
+    font-size:18px;
+    width:23px;
+    text-align:center;
+}
+
+.sidebar-bottom {
+    margin-top:auto;
+    padding:17px 12px;
+    border-top:1px solid var(--border);
+}
+
+.online {
+    color:var(--green);
+    font-size:11px;
+    font-weight:bold;
+}
+
+.sidebar-bottom p {
+    margin-bottom:0;
+}
+
+/* MAIN */
+
+.main {
+    margin-left:245px;
+    width:calc(100% - 245px);
+    padding:0 35px 35px;
+}
+
+header {
+    min-height:76px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    border-bottom:1px solid var(--border);
+    gap:15px;
+}
+
+.header-title {
+    font-size:13px;
+    color:var(--muted);
+}
+
+.header-right {
+    display:flex;
+    align-items:center;
+    gap:12px;
+}
 
 .status {
-    color: var(--green);
-    font-size: 12px;
-    border: 1px solid #285c51;
-    padding: 8px 12px;
-    border-radius: 30px;
+    color:var(--green);
+    border:1px solid #285c51;
+    background:#102b2a;
+    padding:9px 14px;
+    border-radius:30px;
+    font-size:10px;
+    letter-spacing:1px;
 }
 
 main {
-    width: min(900px, 92%);
-    margin: 65px auto;
+    max-width:1250px;
+    margin:35px auto;
 }
 
-.hero { text-align: center; }
+.hero {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:20px;
+    flex-wrap:wrap;
+    padding:8px 0 10px;
+}
 
 .eyebrow {
-    color: var(--green);
-    letter-spacing: 3px;
-    font-size: 11px;
-    font-weight: bold;
+    color:var(--green);
+    letter-spacing:3px;
+    font-size:10px;
+    font-weight:bold;
 }
 
 h1 {
-    font-size: clamp(35px, 6vw, 57px);
-    margin: 18px 0 12px;
-    letter-spacing: -2px;
+    font-size:clamp(32px,4vw,49px);
+    margin:15px 0 10px;
+    letter-spacing:-2px;
 }
 
 .subtitle {
-    color: var(--muted);
-    line-height: 1.7;
+    color:var(--muted);
+    line-height:1.8;
+    font-size:13px;
 }
 
-.scanner {
-    margin-top: 38px;
-    padding: 10px;
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 15px;
-    display: flex;
-    gap: 10px;
+.hero-tag {
+    padding:13px 17px;
+    border:1px solid var(--border);
+    background:rgba(16,29,46,.8);
+    border-radius:12px;
+    font-size:11px;
+    color:var(--green);
 }
 
-input {
-    min-width: 0;
-    flex: 1;
-    padding: 17px;
-    background: transparent;
-    border: none;
-    outline: none;
-    color: white;
-    font-size: 15px;
+/* STATISTICS */
+
+.stats {
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:16px;
+    margin:30px 0;
 }
 
-button {
-    border: none;
-    cursor: pointer;
-    font-weight: 700;
-    border-radius: 10px;
-    transition: .2s;
+.stat-card {
+    padding:21px;
+    border-radius:15px;
+    border:1px solid var(--border);
+    background:linear-gradient(145deg,#162940,#0d1828);
+    position:relative;
+    overflow:hidden;
+    transition:.3s;
 }
 
-button:hover { transform: translateY(-2px); }
-
-#scanBtn {
-    background: var(--green);
-    color: #07150f;
-    padding: 0 25px;
+.stat-card:before {
+    content:"";
+    position:absolute;
+    width:100px;
+    height:100px;
+    right:-35px;
+    top:-40px;
+    border-radius:50%;
+    background:rgba(67,224,176,.07);
+    filter:blur(15px);
 }
+
+.stat-card:hover {
+    transform:translateY(-5px);
+    border-color:#397467;
+    box-shadow:0 12px 30px rgba(0,0,0,.2);
+}
+
+.stat-top {
+    display:flex;
+    justify-content:space-between;
+    color:var(--muted);
+    font-size:11px;
+    letter-spacing:.5px;
+}
+
+.stat-icon { font-size:23px; }
+
+.stat-value {
+    font-size:32px;
+    font-weight:850;
+    margin-top:18px;
+}
+
+.stat-note {
+    color:var(--muted);
+    font-size:10px;
+    margin-top:7px;
+}
+
+/* PANELS */
 
 .panel {
-    margin-top: 25px;
-    background: rgba(16,27,43,.94);
-    border: 1px solid var(--border);
-    border-radius: 17px;
-    padding: 25px;
+    background:linear-gradient(145deg,rgba(17,31,49,.97),rgba(12,23,38,.97));
+    border:1px solid var(--border);
+    border-radius:17px;
+    padding:24px;
+    margin-top:20px;
+    box-shadow:0 10px 35px rgba(0,0,0,.12);
 }
 
-.hidden { display: none !important; }
-
-.resultTop {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 15px;
-    flex-wrap: wrap;
+.panel-heading {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    flex-wrap:wrap;
+    margin-bottom:20px;
 }
 
-.resultTop h2 { margin: 0; }
-
-.riskBadge {
-    padding: 8px 14px;
-    border-radius: 30px;
-    font-size: 12px;
-    font-weight: bold;
+.panel-heading h2,
+.panel-heading h3 {
+    margin:0;
+    font-size:15px;
 }
 
-.low { background: #143d34; color: var(--green); }
-.medium { background: #493719; color: var(--yellow); }
-.high { background: #4a202c; color: var(--red); }
-
-.scoreArea {
-    display: flex;
-    align-items: center;
-    gap: 25px;
-    margin: 30px 0;
+.panel-description {
+    color:var(--muted);
+    font-size:11px;
+    margin-top:7px;
 }
 
-.scoreCircle {
-    width: 115px;
-    height: 115px;
-    flex-shrink: 0;
-    border-radius: 50%;
-    display: grid;
-    place-items: center;
-    background: conic-gradient(var(--green) 0deg, #26394c 0deg);
-    position: relative;
+.hidden { display:none!important; }
+
+/* SCANNER */
+
+.scanner {
+    display:flex;
+    gap:10px;
+    padding:9px;
+    background:#091421;
+    border:1px solid #30465f;
+    border-radius:13px;
+    transition:.25s;
 }
 
-.scoreCircle::before {
-    content: "";
-    position: absolute;
-    inset: 9px;
-    background: var(--panel);
-    border-radius: 50%;
+.scanner:focus-within {
+    border-color:var(--green);
+    box-shadow:0 0 0 4px rgba(67,224,176,.08);
 }
 
-.scoreNumber {
-    z-index: 1;
-    font-size: 30px;
-    font-weight: 800;
+.scanner input {
+    min-width:0;
+    flex:1;
+    padding:16px;
+    background:transparent;
+    border:0;
+    outline:none;
+    color:white;
+    font-size:14px;
 }
 
-.scoreText { color: var(--muted); font-size: 13px; }
+.scanner input::placeholder { color:#71859d; }
 
-.sectionTitle {
-    font-size: 14px;
-    margin: 25px 0 13px;
-    color: #c7d6e8;
+#scanBtn {
+    background:linear-gradient(120deg,#43e0b0,#31cba0);
+    color:#07150f;
+    padding:0 23px;
+    border-radius:10px;
+    font-weight:800;
+    box-shadow:0 5px 18px rgba(67,224,176,.12);
 }
 
-.detailsGrid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 10px;
+#scanBtn:disabled {
+    opacity:.7;
+    cursor:wait;
+    animation:pulse 1.2s infinite;
 }
 
-.detail {
-    padding: 14px;
-    border-radius: 10px;
-    background: #0b1523;
-    border: 1px solid var(--border);
-    min-width: 0;
-}
-
-.detail small {
-    color: var(--muted);
-    display: block;
-    margin-bottom: 7px;
-}
-
-.detail strong {
-    font-size: 13px;
-    overflow-wrap: anywhere;
-}
-
-.finding {
-    padding: 14px;
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    margin-bottom: 9px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
-    font-size: 13px;
-}
-
-.finding span:first-child { overflow-wrap: anywhere; }
-
-.severity {
-    font-size: 10px;
-    text-transform: uppercase;
-    font-weight: bold;
-    white-space: nowrap;
-}
-
-.severity.high { color: var(--red); background: none; }
-.severity.medium { color: var(--yellow); background: none; }
-.severity.low { color: var(--green); background: none; }
-
-.actions {
-    display: flex;
-    gap: 10px;
-    flex-wrap: wrap;
-    margin-top: 20px;
-}
-
-.secondary {
-    background: #1b2b40;
-    color: white;
-    padding: 12px 17px;
-}
-
-.historyItem {
-    padding: 13px 0;
-    border-bottom: 1px solid var(--border);
-    display: flex;
-    justify-content: space-between;
-    gap: 12px;
-    font-size: 13px;
-}
-
-.historyItem:last-child { border: none; }
-
-.historyUrl {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    max-width: 70%;
-    color: #c7d6e8;
+@keyframes pulse {
+    50% { opacity:.45; }
 }
 
 .error {
-    color: var(--red);
-    text-align: center;
-    margin-top: 15px;
-    font-size: 13px;
+    color:var(--red);
+    font-size:12px;
+    text-align:center;
+    margin-top:13px;
+    min-height:15px;
+}
+
+/* BADGES */
+
+.badge {
+    padding:8px 13px;
+    border-radius:30px;
+    font-size:10px;
+    font-weight:bold;
+    letter-spacing:.5px;
+}
+
+.low {
+    background:#143d34;
+    color:var(--green);
+}
+
+.medium {
+    background:#493719;
+    color:var(--yellow);
+}
+
+.high {
+    background:#4a202c;
+    color:var(--red);
+}
+
+/* SCORE */
+
+.topline {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:12px;
+    flex-wrap:wrap;
+}
+
+.topline h2 {
+    font-size:17px;
+    margin:0;
+}
+
+.scoreArea {
+    display:flex;
+    align-items:center;
+    gap:25px;
+    margin:30px 0;
+}
+
+.scoreCircle {
+    width:135px;
+    height:135px;
+    flex-shrink:0;
+    border-radius:50%;
+    display:grid;
+    place-items:center;
+    position:relative;
+    background:conic-gradient(var(--green) 0deg,#26394c 0deg);
+    box-shadow:0 0 25px rgba(67,224,176,.08);
+    transition:background .5s;
+}
+
+.scoreCircle:before {
+    content:"";
+    position:absolute;
+    inset:11px;
+    background:#111f31;
+    border-radius:50%;
+}
+
+.scoreNumber {
+    z-index:1;
+    font-size:34px;
+    font-weight:850;
+}
+
+.scoreText {
+    color:var(--muted);
+    font-size:12px;
+    line-height:1.7;
+}
+
+.sectionTitle {
+    font-size:12px;
+    margin:28px 0 14px;
+    color:#c7d6e8;
+    letter-spacing:1px;
+}
+
+/* DETAILS */
+
+.detailsGrid {
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:11px;
+}
+
+.detail {
+    padding:16px;
+    background:#0c1929;
+    border:1px solid var(--border);
+    border-radius:11px;
+    overflow-wrap:anywhere;
+    transition:.25s;
+}
+
+.detail:hover {
+    border-color:#397467;
+    transform:translateY(-2px);
+}
+
+.detail small {
+    display:block;
+    color:var(--muted);
+    margin-bottom:8px;
+    font-size:10px;
+}
+
+.detail strong { font-size:12px; }
+
+/* DNS */
+
+.dnsGrid {
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:12px;
+}
+
+.dnsCard {
+    background:linear-gradient(145deg,#142b40,#0b1727);
+    border:1px solid var(--border);
+    border-radius:13px;
+    padding:17px;
+    min-width:0;
+    transition:.25s;
+}
+
+.dnsCard:hover {
+    border-color:#397467;
+    transform:translateY(-3px);
+}
+
+.dnsIcon {
+    font-size:23px;
+    margin-bottom:10px;
+}
+
+.dnsName {
+    font-size:12px;
+    font-weight:bold;
+    color:var(--green);
+}
+
+.dnsValue {
+    font-size:11px;
+    color:#c7d6e8;
+    margin-top:10px;
+    overflow-wrap:anywhere;
+    line-height:1.7;
+}
+
+.copyDns {
+    margin-top:12px;
+    background:#1b2b40;
+    color:var(--green);
+    padding:8px 11px;
+    font-size:10px;
+    border-radius:7px;
+}
+
+/* FINDINGS */
+
+.finding {
+    padding:15px;
+    border:1px solid var(--border);
+    border-radius:10px;
+    margin-bottom:9px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:12px;
+    font-size:12px;
+    background:#0d1929;
+    transition:.2s;
+}
+
+.finding:hover { border-color:#40546d; }
+
+.finding span:first-child { overflow-wrap:anywhere; }
+
+.severity {
+    font-size:10px;
+    text-transform:uppercase;
+    font-weight:bold;
+    flex-shrink:0;
+}
+
+.severity.high { color:var(--red); background:none; }
+.severity.medium { color:var(--yellow); background:none; }
+.severity.low { color:var(--green); background:none; }
+
+/* BUTTONS */
+
+.actions {
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+    margin-top:22px;
+}
+
+.secondary {
+    background:#1b2b40;
+    color:white;
+    padding:11px 15px;
+    border-radius:8px;
+    font-size:11px;
+}
+
+.secondary:hover {
+    background:#29425d;
+}
+
+/* HISTORY */
+
+.historyItem {
+    padding:15px 0;
+    border-bottom:1px solid var(--border);
+    display:flex;
+    justify-content:space-between;
+    gap:12px;
+    font-size:11px;
+}
+
+.historyItem:last-child { border:0; }
+
+.historyUrl {
+    max-width:70%;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+    color:#c7d6e8;
+    cursor:pointer;
+}
+
+.historyUrl:hover { color:var(--green); }
+
+/* CHART */
+
+.chart-bars {
+    display:flex;
+    gap:18px;
+    align-items:flex-end;
+    height:160px;
+    padding:15px 10px 0;
+    border-bottom:1px solid var(--border);
+    background:repeating-linear-gradient(
+        to bottom,
+        transparent 0,
+        transparent 38px,
+        rgba(145,164,189,.07) 39px
+    );
+}
+
+.chart-column {
+    flex:1;
+    display:flex;
+    flex-direction:column;
+    justify-content:flex-end;
+    align-items:center;
+    height:100%;
+    gap:9px;
+}
+
+.chart-bar {
+    width:100%;
+    max-width:65px;
+    min-height:4px;
+    border-radius:8px 8px 2px 2px;
+    transition:height .5s ease;
+    box-shadow:0 0 18px rgba(67,224,176,.08);
+}
+
+.chart-column small {
+    font-size:10px;
+    color:var(--muted);
+    padding-bottom:8px;
+}
+
+.chart-legend {
+    display:flex;
+    gap:18px;
+    flex-wrap:wrap;
+    margin-top:18px;
+    color:var(--muted);
+    font-size:10px;
+}
+
+.legend-dot {
+    display:inline-block;
+    width:8px;
+    height:8px;
+    border-radius:50%;
+    margin-right:5px;
 }
 
 footer {
-    text-align: center;
-    color: var(--muted);
-    padding: 35px 15px;
-    font-size: 12px;
-    border-top: 1px solid var(--border);
-    margin-top: 70px;
+    text-align:center;
+    color:var(--muted);
+    padding:30px 10px;
+    font-size:10px;
+    border-top:1px solid var(--border);
+    margin-top:45px;
+}
+
+/* NAV SCROLL OFFSET */
+
+#overview,
+#scanner,
+#result,
+#historyPanel {
+    scroll-margin-top:25px;
+}
+
+/* RESPONSIVE */
+
+@media(max-width:900px) {
+    .sidebar {
+        width:70px;
+        padding:20px 9px;
+    }
+
+    .logo {
+        font-size:18px;
+        padding:8px 4px;
+    }
+
+    .logo-text,
+    .sidebar-label,
+    .nav-text,
+    .sidebar-bottom {
+        display:none;
+    }
+
+    .nav-item {
+        justify-content:center;
+        padding:14px 5px;
+    }
+
+    .nav-icon { font-size:20px; }
+
+    .main {
+        margin-left:70px;
+        width:calc(100% - 70px);
+        padding:0 20px 25px;
+    }
 }
 
 @media(max-width:600px) {
-    main { margin-top: 40px; }
-    .scanner { flex-direction: column; }
-    #scanBtn { padding: 16px; }
-    .detailsGrid { grid-template-columns: 1fr; }
-    .scoreArea { gap: 15px; }
+    .stats { grid-template-columns:1fr; }
+
+    .detailsGrid,
+    .dnsGrid {
+        grid-template-columns:repeat(2,1fr);
+    }
+
+    .scanner { flex-direction:column; }
+
+    #scanBtn { padding:15px; }
+
+    .scoreArea { gap:15px; }
+
+    .main { padding:0 12px 20px; }
+
+    .panel { padding:16px; }
+
+    header { min-height:65px; }
+
+    .header-title { font-size:11px; }
+
+    .status { font-size:9px; }
+}
+
+@media(max-width:390px) {
+    .detailsGrid,
+    .dnsGrid {
+        grid-template-columns:1fr;
+    }
+
+    .hero-tag { font-size:9px; }
 }
 </style>
 </head>
 
 <body>
 
+<div class="layout">
+
+<aside class="sidebar">
+
+    <div class="logo">
+        Link<span>Sentry</span>
+        <span class="version">4.0</span>
+    </div>
+
+    <div class="sidebar-label">WORKSPACE</div>
+
+    <a href="#overview" class="nav-item active">
+        <span class="nav-icon">◈</span>
+        <span class="nav-text">Overview</span>
+    </a>
+
+    <a href="#scanner" class="nav-item">
+        <span class="nav-icon">⌕</span>
+        <span class="nav-text">URL Scanner</span>
+    </a>
+
+    <a href="#result" class="nav-item">
+        <span class="nav-icon">🛡</span>
+        <span class="nav-text">Analysis</span>
+    </a>
+
+    <a href="#historyPanel" class="nav-item">
+        <span class="nav-icon">◷</span>
+        <span class="nav-text">Scan History</span>
+    </a>
+
+    <div class="sidebar-label">SYSTEM</div>
+
+    <a href="#scanner" class="nav-item">
+        <span class="nav-icon">⚙</span>
+        <span class="nav-text">Security Engine</span>
+    </a>
+
+    <div class="sidebar-bottom">
+        <div class="online">● SYSTEM OPERATIONAL</div>
+        <p class="scoreText">LinkSentry 4.0</p>
+    </div>
+
+</aside>
+
+<div class="main">
+
 <header>
-    <div class="logo">Link<span>Sentry</span></div>
-    <div class="status">● SYSTEM ONLINE</div>
+    <div class="header-title">Security Intelligence / Dashboard</div>
+
+    <div class="header-right">
+        <div class="status">● SYSTEM ONLINE</div>
+    </div>
 </header>
 
-<main>
-    <section class="hero">
-        <div class="eyebrow">URL SECURITY INTELLIGENCE</div>
-        <h1>Think Before You <span style="color:var(--green)">Click.</span></h1>
+<main id="overview">
+
+<section class="hero">
+
+    <div>
+        <div class="eyebrow">⚡ ADVANCED URL SECURITY INTELLIGENCE</div>
+
+        <h1>
+            Think Before You
+            <span style="color:var(--green)">Click.</span>
+        </h1>
+
         <p class="subtitle">
-            Analyze suspicious URLs and identify potential security warning signs.
+            Analyze URLs, inspect domain intelligence and identify
+            potential security warning signs.
         </p>
-    </section>
+    </div>
+
+    <div class="hero-tag">
+        ◈ INTELLIGENCE ENGINE ACTIVE
+    </div>
+
+</section>
+
+<section class="stats">
+
+    <div class="stat-card">
+        <div class="stat-top">
+            TOTAL SCANS
+            <span class="stat-icon">🔍</span>
+        </div>
+        <div class="stat-value" id="totalScans">0</div>
+        <div class="stat-note">Saved in this browser</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-top">
+            HIGH RISK INDICATORS
+            <span class="stat-icon">⚠️</span>
+        </div>
+        <div class="stat-value" id="highRiskScans">0</div>
+        <div class="stat-note">From recent scan history</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-top">
+            AVERAGE RISK SCORE
+            <span class="stat-icon">📊</span>
+        </div>
+        <div class="stat-value" id="averageScore">0</div>
+        <div class="stat-note">Recent saved results</div>
+    </div>
+
+</section>
+
+<section class="panel" id="scanner">
+
+    <div class="panel-heading">
+        <div>
+            <h2>⌕ URL Intelligence Scanner</h2>
+            <div class="panel-description">
+                Enter a URL to begin security analysis.
+            </div>
+        </div>
+
+        <span class="badge low">READY TO SCAN</span>
+    </div>
 
     <form class="scanner" id="scanForm">
-        <input id="urlInput" type="text"
-            placeholder="Paste a URL to analyze..."
-            autocomplete="url" required>
-        <button id="scanBtn" type="submit">Analyze URL →</button>
+
+        <input
+            id="urlInput"
+            type="text"
+            placeholder="🔗 Paste a URL to analyze..."
+            autocomplete="url"
+            required
+        >
+
+        <button id="scanBtn" type="submit">
+            🔍 Analyze URL →
+        </button>
+
     </form>
 
     <div id="error" class="error"></div>
 
-    <section id="result" class="panel hidden">
-        <div class="resultTop">
-            <h2>Security Analysis</h2>
-            <span id="riskBadge" class="riskBadge">LOW RISK</span>
-        </div>
+</section>
 
-        <div class="scoreArea">
-            <div class="scoreCircle" id="scoreCircle">
-                <div class="scoreNumber" id="scoreNumber">0</div>
-            </div>
-            <div>
-                <h3 id="riskTitle">Analysis complete</h3>
-                <p class="scoreText" id="riskDescription">
-                    Review the findings below.
-                </p>
+<section class="panel" id="chartPanel">
+
+    <div class="panel-heading">
+        <div>
+            <h3>◈ Risk Distribution</h3>
+            <div class="panel-description">
+                Classification of your saved scan results.
             </div>
         </div>
+        <span class="badge low">LIVE HISTORY</span>
+    </div>
 
-        <h3 class="sectionTitle">URL INFORMATION</h3>
-        <div class="detailsGrid" id="detailsGrid"></div>
+    <div class="chart-bars">
 
-        <h3 class="sectionTitle">SECURITY FINDINGS</h3>
-        <div id="findingsList"></div>
-
-        <div class="actions">
-            <button class="secondary" id="copyBtn" type="button">
-                Copy Report
-            </button>
-            <button class="secondary" id="newScanBtn" type="button">
-                New Scan
-            </button>
+        <div class="chart-column">
+            <div class="chart-bar" id="lowBar"
+                 style="height:4px;background:#43e0b0"></div>
+            <small>LOW</small>
         </div>
-    </section>
 
-    <section class="panel" id="historyPanel">
-        <div class="resultTop">
-            <h3 style="margin:0">Recent Scans</h3>
-            <button class="secondary" id="clearHistory" type="button">
-                Clear History
-            </button>
+        <div class="chart-column">
+            <div class="chart-bar" id="mediumBar"
+                 style="height:4px;background:#ffc66d"></div>
+            <small>MEDIUM</small>
         </div>
-        <div id="historyList"></div>
-    </section>
+
+        <div class="chart-column">
+            <div class="chart-bar" id="highBar"
+                 style="height:4px;background:#ff647c"></div>
+            <small>HIGH</small>
+        </div>
+
+    </div>
+
+    <div class="chart-legend">
+        <span><i class="legend-dot" style="background:#43e0b0"></i>Low risk</span>
+        <span><i class="legend-dot" style="background:#ffc66d"></i>Medium risk</span>
+        <span><i class="legend-dot" style="background:#ff647c"></i>High risk</span>
+    </div>
+
+    <p class="scoreText" id="chartSummary">
+        Scan history will populate this chart.
+    </p>
+
+</section>
+
+<section id="result" class="panel hidden">
+
+    <div class="topline">
+        <h2>🛡️ Security Analysis</h2>
+        <span id="riskBadge" class="badge low">LOW RISK</span>
+    </div>
+
+    <div class="scoreArea">
+
+        <div class="scoreCircle" id="scoreCircle">
+            <div class="scoreNumber" id="scoreNumber">0</div>
+        </div>
+
+        <div>
+            <h3 id="riskTitle">Analysis complete</h3>
+
+            <p class="scoreText" id="riskDescription">
+                Review the findings below.
+            </p>
+
+            <p class="scoreText">
+                Risk score is an indicator, not a safety guarantee.
+            </p>
+        </div>
+
+    </div>
+
+    <h3 class="sectionTitle">🔎 URL INFORMATION</h3>
+    <div class="detailsGrid" id="detailsGrid"></div>
+
+    <h3 class="sectionTitle">🌐 DOMAIN INTELLIGENCE</h3>
+    <div class="dnsGrid" id="dnsRecords"></div>
+    <p class="scoreText" id="dnsStatus"></p>
+
+    <h3 class="sectionTitle">🚨 SECURITY FINDINGS</h3>
+    <div id="findingsList"></div>
+
+    <div class="actions">
+
+        <button class="secondary" id="copyBtn" type="button">
+            📋 Copy Report
+        </button>
+
+        <button class="secondary" id="downloadBtn" type="button">
+            📄 Download Report
+        </button>
+
+        <button class="secondary" id="newScanBtn" type="button">
+            ＋ New Scan
+        </button>
+
+    </div>
+
+</section>
+
+<section class="panel" id="historyPanel">
+
+    <div class="panel-heading">
+
+        <div>
+            <h3>◷ Recent Scan Activity</h3>
+
+            <div class="panel-description">
+                Your latest eight saved scan results.
+            </div>
+        </div>
+
+        <button class="secondary" id="clearHistory" type="button">
+            🗑 Clear History
+        </button>
+
+    </div>
+
+    <div id="historyList"></div>
+
+</section>
+
 </main>
 
 <footer>
-    LinkSentry Security Scanner · Built for safer browsing<br><br>
-    Educational URL analysis tool. Results are indicators, not a guarantee of safety.
+    LinkSentry Security Intelligence · Version 4.0
+    <br><br>
+    Educational URL analysis tool. Results are indicators,
+    not a guarantee of safety.
 </footer>
 
-<script>
-const form = document.getElementById("scanForm");
-const input = document.getElementById("urlInput");
-const button = document.getElementById("scanBtn");
-const resultBox = document.getElementById("result");
-const errorBox = document.getElementById("error");
+</div>
+</div>
 
-let latestReport = null;
-
-function showError(message) {
-    errorBox.textContent = message;
-}
-
-function makeDetail(label, value) {
-    const box = document.createElement("div");
-    box.className = "detail";
-
-    const small = document.createElement("small");
-    small.textContent = label;
-
-    const strong = document.createElement("strong");
-    strong.textContent = value ?? "Not available";
-
-    box.append(small, strong);
-    return box;
-}
-
-function renderResult(data) {
-    latestReport = data;
-
-    const score = Math.max(0, Math.min(100, Number(data.risk_score) || 0));
-    const level = String(data.risk_level || "Low").toLowerCase();
-
-    document.getElementById("scoreNumber").textContent = score;
-
-    const color = level === "high" ? "#ff647c" :
-                  level === "medium" ? "#ffc66d" : "#43e0b0";
-
-    document.getElementById("scoreCircle").style.background =
-        `conic-gradient(${color} ${score * 3.6}deg, #26394c 0deg)`;
-
-    const badge = document.getElementById("riskBadge");
-    badge.className = "riskBadge " + level;
-    badge.textContent = level.toUpperCase() + " RISK";
-
-    document.getElementById("riskTitle").textContent =
-        level === "high" ? "High risk indicators detected" :
-        level === "medium" ? "Some warning signs detected" :
-        "Few warning signs detected";
-
-    document.getElementById("riskDescription").textContent =
-        "Risk score: " + score + "/100. Higher scores indicate more warning signs.";
-
-    const details = data.details || {};
-    const grid = document.getElementById("detailsGrid");
-    grid.replaceChildren();
-
-    [
-        ["Hostname", details.hostname],
-        ["Protocol", details.protocol],
-        ["Port", details.port],
-        ["Path", details.path],
-        ["Query string", details.query_present ? "Present" : "Not present"],
-        ["Fragment", details.fragment_present ? "Present" : "Not present"]
-    ].forEach(([label, value]) => {
-        grid.appendChild(makeDetail(label, value));
-    });
-
-    const list = document.getElementById("findingsList");
-    list.replaceChildren();
-
-    const findings = data.findings || (data.issues || []).map(message => ({
-        message,
-        severity: "medium"
-    }));
-
-    if (!findings.length) {
-        const safe = document.createElement("div");
-        safe.className = "finding";
-        safe.textContent = "No suspicious indicators detected by this scanner.";
-        list.appendChild(safe);
-    }
-
-    findings.forEach(item => {
-        const row = document.createElement("div");
-        row.className = "finding";
-
-        const message = document.createElement("span");
-        message.textContent = item.message || "Finding";
-
-        const severity = document.createElement("span");
-        const safeSeverity = ["high", "medium", "low"].includes(
-            String(item.severity).toLowerCase()
-        ) ? String(item.severity).toLowerCase() : "medium";
-
-        severity.className = "severity " + safeSeverity;
-        severity.textContent = safeSeverity;
-
-        row.append(message, severity);
-        list.appendChild(row);
-    });
-
-    resultBox.classList.remove("hidden");
-    saveHistory(data);
-}
-
-async function scanUrl(url) {
-    showError("");
-    resultBox.classList.add("hidden");
-    button.disabled = true;
-    button.textContent = "Analyzing...";
-
-    try {
-        const response = await fetch("/scan", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ url })
-        });
-
-        const data = await response.json();
-
-        if (!response.ok) {
-            throw new Error(data.error || "Unable to analyze this URL.");
-        }
-
-        renderResult(data);
-    } catch (error) {
-        showError(error.message || "Server connection failed. Please try again.");
-    } finally {
-        button.disabled = false;
-        button.textContent = "Analyze URL →";
-    }
-}
-
-form.addEventListener("submit", event => {
-    event.preventDefault();
-
-    const url = input.value.trim();
-
-    if (!url) {
-        showError("Please enter a URL first.");
-        return;
-    }
-
-    scanUrl(url);
-});
-
-function getHistory() {
-    try {
-        return JSON.parse(localStorage.getItem("linksentry_history") || "[]");
-    } catch {
-        return [];
-    }
-}
-
-function saveHistory(data) {
-    const history = getHistory();
-
-    history.unshift({
-        url: data.url,
-        score: data.risk_score,
-        level: data.risk_level,
-        time: new Date().toLocaleString()
-    });
-
-    localStorage.setItem(
-        "linksentry_history",
-        JSON.stringify(history.slice(0, 8))
-    );
-
-    renderHistory();
-}
-
-function renderHistory() {
-    const list = document.getElementById("historyList");
-    list.replaceChildren();
-
-    const history = getHistory();
-
-    if (!history.length) {
-        const empty = document.createElement("p");
-        empty.className = "scoreText";
-        empty.textContent = "Your recent scans will appear here.";
-        list.appendChild(empty);
-        return;
-    }
-
-    history.forEach(item => {
-        const row = document.createElement("div");
-        row.className = "historyItem";
-
-        const url = document.createElement("span");
-        url.className = "historyUrl";
-        url.textContent = item.url;
-
-        const score = document.createElement("strong");
-        score.textContent = `${item.level} · ${item.score}/100`;
-
-        row.append(url, score);
-        list.appendChild(row);
-    });
-}
-
-document.getElementById("clearHistory").addEventListener("click", () => {
-    localStorage.removeItem("linksentry_history");
-    renderHistory();
-});
-
-document.getElementById("newScanBtn").addEventListener("click", () => {
-    input.value = "";
-    resultBox.classList.add("hidden");
-    input.focus();
-});
-
-document.getElementById("copyBtn").addEventListener("click", async () => {
-    if (!latestReport) return;
-
-    const report = [
-        "LinkSentry Security Report",
-        "URL: " + latestReport.url,
-        "Risk Score: " + latestReport.risk_score + "/100",
-        "Risk Level: " + latestReport.risk_level,
-        "Findings:",
-        ...(latestReport.issues || []).map(issue => "- " + issue)
-    ].join("\n");
-
-    try {
-        await navigator.clipboard.writeText(report);
-        document.getElementById("copyBtn").textContent = "Copied!";
-        setTimeout(() => {
-            document.getElementById("copyBtn").textContent = "Copy Report";
-        }, 1500);
-    } catch {
-        showError("Clipboard access unavailable in this browser.");
-    }
-});
-
-renderHistory();
-</script>
+<script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
 
 </body>
 </html>

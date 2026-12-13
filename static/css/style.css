@@ -1,0 +1,24 @@
+
+/* Scan loading animation */
+.scan-loading {
+    opacity: 0.8;
+    cursor: wait;
+    pointer-events: none;
+}
+
+.scan-loading::before {
+    content: "";
+    display: inline-block;
+    width: 13px;
+    height: 13px;
+    margin-right: 9px;
+    border: 2px solid rgba(255,255,255,0.3);
+    border-top-color: #43e0b0;
+    border-radius: 50%;
+    vertical-align: -2px;
+    animation: scanSpin 0.7s linear infinite;
+}
+
+@keyframes scanSpin {
+    to { transform: rotate(360deg); }
+}

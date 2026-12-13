@@ -7,3 +7,12 @@ __pycache__/
 .env.*
 .vscode/
 .DS_Store
+
+# Python
+.venv/
+__pycache__/
+.pytest_cache/
+
+# Backup files
+*.backup
+*_backup.*
