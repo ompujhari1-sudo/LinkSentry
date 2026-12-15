@@ -7,10 +7,12 @@ const errorBox = document.getElementById("error");
 
 let latestReport = null;
 
+// ERROR MESSAGE
 function showError(message) {
     errorBox.textContent = message;
 }
 
+// DETAIL CARD
 function makeDetail(label, value) {
     const box = document.createElement("div");
     box.className = "detail";
@@ -25,6 +27,7 @@ function makeDetail(label, value) {
     return box;
 }
 
+// DNS INTELLIGENCE
 function renderDomainIntelligence(data) {
     const container = document.getElementById("dnsRecords");
     const status = document.getElementById("dnsStatus");
@@ -34,7 +37,8 @@ function renderDomainIntelligence(data) {
     const intelligence = data.domain_intelligence || {};
 
     if (intelligence.error) {
-        status.textContent = "DNS lookup unavailable: " + intelligence.error;
+        status.textContent =
+            "DNS lookup unavailable: " + intelligence.error;
         return;
     }
 
@@ -96,7 +100,10 @@ function renderDomainIntelligence(data) {
 
             copy.addEventListener("click", async () => {
                 try {
-                    await navigator.clipboard.writeText(formatted.join("\n"));
+                    await navigator.clipboard.writeText(
+                        formatted.join("\n")
+                    );
+
                     copy.textContent = "✓ Copied!";
                 } catch {
                     status.textContent = "Clipboard unavailable.";
@@ -114,11 +121,29 @@ function renderDomainIntelligence(data) {
         : "No DNS records returned.";
 }
 
+// FINDINGS HELPER
+function getFindings(data) {
+    if (Array.isArray(data.findings)) {
+        return data.findings;
+    }
+
+    return (data.issues || []).map(message => ({
+        message,
+        severity: "medium"
+    }));
+}
+
+// RENDER SCAN RESULT
 function renderResult(data) {
     latestReport = data;
+
     renderDomainIntelligence(data);
 
-    const score = Math.max(0, Math.min(100, Number(data.risk_score) || 0));
+    const score = Math.max(
+        0,
+        Math.min(100, Number(data.risk_score) || 0)
+    );
+
     const level = String(data.risk_level || "Low").toLowerCase();
 
     const safeLevel = ["low", "medium", "high"].includes(level)
@@ -148,8 +173,10 @@ function renderResult(data) {
                 : "✓ Few warning signs detected";
 
     document.getElementById("riskDescription").textContent =
-        "Risk score: " + score + "/100. Higher scores indicate more warning signs.";
+        "Risk score: " + score +
+        "/100. Higher scores indicate more warning signs.";
 
+    // URL DETAILS
     const details = data.details || {};
     const grid = document.getElementById("detailsGrid");
 
@@ -166,18 +193,18 @@ function renderResult(data) {
         grid.appendChild(makeDetail(label, value));
     });
 
+    // SECURITY FINDINGS
     const list = document.getElementById("findingsList");
     list.replaceChildren();
 
-    const findings = data.findings || (data.issues || []).map(message => ({
-        message,
-        severity: "medium"
-    }));
+    const findings = getFindings(data);
 
     if (!findings.length) {
         const safe = document.createElement("div");
         safe.className = "finding";
-        safe.textContent = "✓ No suspicious indicators detected by this scanner.";
+        safe.textContent =
+            "✓ No suspicious indicators detected by this scanner.";
+
         list.appendChild(safe);
     }
 
@@ -189,6 +216,7 @@ function renderResult(data) {
         message.textContent = item.message || "Finding";
 
         const severity = document.createElement("span");
+
         const raw = String(item.severity || "medium").toLowerCase();
 
         const safeSeverity = ["high", "medium", "low"].includes(raw)
@@ -203,9 +231,11 @@ function renderResult(data) {
     });
 
     resultBox.classList.remove("hidden");
+
     saveHistory(data);
 }
 
+// SCAN URL
 async function scanUrl(url) {
     showError("");
     resultBox.classList.add("hidden");
@@ -216,14 +246,18 @@ async function scanUrl(url) {
     try {
         const response = await fetch("/scan", {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
+            headers: {
+                "Content-Type": "application/json"
+            },
             body: JSON.stringify({ url })
         });
 
         const data = await response.json();
 
         if (!response.ok) {
-            throw new Error(data.error || "Unable to analyze this URL.");
+            throw new Error(
+                data.error || "Unable to analyze this URL."
+            );
         }
 
         renderResult(data);
@@ -237,6 +271,7 @@ async function scanUrl(url) {
     }
 }
 
+// FORM SUBMISSION
 form.addEventListener("submit", event => {
     event.preventDefault();
 
@@ -250,14 +285,21 @@ form.addEventListener("submit", event => {
     scanUrl(url);
 });
 
+// HISTORY STORAGE
 function getHistory() {
     try {
-        return JSON.parse(localStorage.getItem("linksentry_history") || "[]");
+        const history = JSON.parse(
+            localStorage.getItem("linksentry_history") || "[]"
+        );
+
+        return Array.isArray(history) ? history : [];
+
     } catch {
         return [];
     }
 }
 
+// SAVE HISTORY
 function saveHistory(data) {
     const history = getHistory();
 
@@ -276,16 +318,72 @@ function saveHistory(data) {
     renderHistory();
 }
 
+// DASHBOARD STATISTICS
+function updateDashboardStats(history) {
+    const total = history.length;
+
+    const high = history.filter(item =>
+        String(item.level || "").toLowerCase() === "high"
+    ).length;
+
+    const medium = history.filter(item =>
+        String(item.level || "").toLowerCase() === "medium"
+    ).length;
+
+    const low = history.filter(item =>
+        String(item.level || "").toLowerCase() === "low"
+    ).length;
+
+    const scores = history
+        .map(item => Number(item.score))
+        .filter(score => Number.isFinite(score));
+
+    const average = scores.length
+        ? Math.round(
+            scores.reduce((sum, score) => sum + score, 0) /
+            scores.length
+        )
+        : 0;
+
+    // STAT CARDS
+    document.getElementById("totalScans").textContent = total;
+    document.getElementById("highRiskScans").textContent = high;
+    document.getElementById("averageScore").textContent = average;
+
+    // RISK DISTRIBUTION
+    const maxCount = Math.max(low, medium, high, 1);
+
+    document.getElementById("lowBar").style.width =
+        Math.max(4, (low / maxCount) * 100) + "px";
+
+    document.getElementById("mediumBar").style.width =
+        Math.max(4, (medium / maxCount) * 100) + "px";
+
+    document.getElementById("highBar").style.width =
+        Math.max(4, (high / maxCount) * 100) + "px";
+
+    document.getElementById("chartSummary").textContent =
+        total === 0
+            ? "No scan data available yet. Start by analyzing a URL."
+            : `${low} low · ${medium} medium · ${high} high risk results in recent history.`;
+}
+
+// RENDER HISTORY
 function renderHistory() {
     const list = document.getElementById("historyList");
+
     list.replaceChildren();
 
     const history = getHistory();
+
+    // UPDATE DASHBOARD AUTOMATICALLY
+    updateDashboardStats(history);
 
     if (!history.length) {
         const empty = document.createElement("p");
         empty.className = "scoreText";
         empty.textContent = "Your recent scans will appear here.";
+
         list.appendChild(empty);
         return;
     }
@@ -305,26 +403,33 @@ function renderHistory() {
         });
 
         const score = document.createElement("strong");
-        score.textContent = `${item.level} · ${item.score}/100`;
+        score.textContent =
+            `${item.level} · ${item.score}/100`;
 
         row.append(url, score);
         list.appendChild(row);
     });
 }
 
+// CLEAR HISTORY
 document.getElementById("clearHistory").addEventListener("click", () => {
     localStorage.removeItem("linksentry_history");
     renderHistory();
 });
 
+// NEW SCAN
 document.getElementById("newScanBtn").addEventListener("click", () => {
     input.value = "";
     resultBox.classList.add("hidden");
+    showError("");
     input.focus();
 });
 
+// BUILD SECURITY REPORT
 function buildReport() {
     if (!latestReport) return "";
+
+    const findings = getFindings(latestReport);
 
     return [
         "LINKSENTRY SECURITY REPORT",
@@ -334,15 +439,23 @@ function buildReport() {
         "Risk Level: " + latestReport.risk_level,
         "",
         "SECURITY FINDINGS",
-        ...(latestReport.issues || []).map(x => "- " + x),
+        ...findings.map(item =>
+            "- [" + (item.severity || "medium") + "] " +
+            (item.message || "Finding")
+        ),
         "",
         "DOMAIN INTELLIGENCE",
-        JSON.stringify(latestReport.domain_intelligence || {}, null, 2),
+        JSON.stringify(
+            latestReport.domain_intelligence || {},
+            null,
+            2
+        ),
         "",
         "Note: Indicators are not a guarantee of safety."
     ].join("\n");
 }
 
+// COPY REPORT
 document.getElementById("copyBtn").addEventListener("click", async () => {
     if (!latestReport) return;
 
@@ -361,18 +474,27 @@ document.getElementById("copyBtn").addEventListener("click", async () => {
     }
 });
 
+// DOWNLOAD REPORT
 document.getElementById("downloadBtn").addEventListener("click", () => {
     if (!latestReport) return;
 
-    const blob = new Blob([buildReport()], { type: "text/plain" });
+    const blob = new Blob(
+        [buildReport()],
+        { type: "text/plain" }
+    );
+
     const url = URL.createObjectURL(blob);
 
     const link = document.createElement("a");
     link.href = url;
     link.download = "linksentry-security-report.txt";
+
+    document.body.appendChild(link);
     link.click();
+    link.remove();
 
     URL.revokeObjectURL(url);
 });
 
+// INITIAL DASHBOARD LOAD
 renderHistory();
